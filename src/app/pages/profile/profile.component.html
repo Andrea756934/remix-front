@@ -1,0 +1,102 @@
+<app-nav-bar />
+
+<main class="profile">
+    <div class="container">
+        @if (authSrv.currentUser(); as utente) {
+        <header class="profile-head">
+            <div class="profile-id">
+                @if (utente.picture) {
+                <img class="avatar" [src]="utente.picture" [alt]="utente.fullname">
+                }
+                <div>
+                    <h1 class="profile-title">Profilo</h1>
+                    <p class="profile-sub">{{ utente.fullname }}</p>
+                </div>
+            </div>
+
+            <button type="button" class="btn-password" (click)="apriCambiaPassword()">Cambia password</button>
+        </header>
+
+        <section class="card-profile">
+            <dl class="info">
+                <div class="info-row">
+                    <dt>Nome</dt>
+                    <dd>{{ utente.firstName }}</dd>
+                </div>
+
+                <div class="info-row">
+                    <dt>Cognome</dt>
+                    <dd>{{ utente.lastName }}</dd>
+                </div>
+
+                <div class="info-row">
+                    <dt>Email</dt>
+                    <dd>{{ utente.email }}</dd>
+                </div>
+
+                <div class="info-row">
+                    <dt>Account creato il</dt>
+                    <dd>{{ utente.createdAt | date: 'dd/MM/yyyy' }}</dd>
+                </div>
+
+                <div class="info-row">
+                    <dt>Indirizzi</dt>
+                    <dd>
+                        @for (address of utente.addresses; track address.id) {
+                        <div class="address">
+                            <strong>{{ address.fullName }}</strong><br>
+                            {{ address.street }}, {{ address.city }} ({{ address.country }})
+                            @if (address.phone) {
+                            <br><span class="muted">{{ address.phone }}</span>
+                            }
+                        </div>
+                        } @empty {
+                        <span class="muted">Nessun indirizzo salvato</span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="my-products">
+            <header class="section-head">
+                <h2 class="section-title">I miei annunci <span class="count">{{ total() }}</span></h2>
+
+                <div class="tabs" role="tablist">
+                    @for (tab of tabs; track tab.label) {
+                    <button type="button" class="tab" role="tab" [class.active]="status() === tab.value"
+                        (click)="setStatus(tab.value)">{{ tab.label }}</button>
+                    }
+                </div>
+            </header>
+
+            @if (error()) {
+            <div class="text-danger">{{ error() }}</div>
+            }
+
+            <div class="products-view" [class.is-leaving]="leaving()">
+                <div class="row g-4">
+                    @for (product of products(); track product.id) {
+                    <div class="col-lg-3 col-md-4 col-sm-6 product-col">
+                        <app-product-card [product]="product" [editable]="true" (edit)="apriModificaCard($event)" />
+                    </div>
+                    } @empty {
+                    <p class="muted empty-state">Nessun annuncio in questa categoria.</p>
+                    }
+                </div>
+            </div>
+
+            @if (totalPages() > 1) {
+            <nav class="pager" aria-label="Paginazione">
+                <button class="pager-btn" [disabled]="page() === 1" (click)="goTo(page() - 1)">← Indietro</button>
+                <span class="pager-count"><strong>{{ page() }}</strong> / {{ totalPages() }}</span>
+                <button class="pager-btn" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">Avanti
+                    →</button>
+            </nav>
+            }
+        </section>
+        } @else {
+        <p class="notice">Devi accedere per vedere il profilo.</p>
+        }
+    </div>
+</main>

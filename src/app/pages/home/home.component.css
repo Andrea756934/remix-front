@@ -1,0 +1,382 @@
+/* =========================================================
+   Home — stile locale della pagina
+   ========================================================= */
+
+:host {
+  display: block;
+}
+
+.home {
+  padding-bottom: 5rem;
+}
+
+.notice-error {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  padding: 0.85rem 1rem;
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--danger-soft);
+  border: 1px solid rgba(200, 30, 60, 0.22);
+  border-radius: var(--radius);
+}
+
+.notice-error::before {
+  content: '!';
+  display: grid;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--danger);
+  border-radius: 50%;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
+  gap: 2.5rem;
+  align-items: end;
+  padding: clamp(3rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+.hero-copy {
+  animation: rise 0.7s var(--ease) both;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.34rem 0.8rem;
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--lime);
+  border: 1px solid var(--lime-deep);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(198, 255, 0, 0.18);
+}
+
+.hero-title {
+  margin: 1.1rem 0 1.3rem;
+  font-size: clamp(2.9rem, 7vw, 6rem);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+
+.hl {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hl::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -0.07em;
+  bottom: 0.04em;
+  left: -0.07em;
+  height: 0.36em;
+  background: var(--lime);
+  border-radius: 0.12em;
+  transform: rotate(-1.2deg);
+}
+
+.hero-lead {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.4vw, 1.12rem);
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.3rem;
+  color: var(--lime);
+  font-size: 0.92rem;
+  font-weight: 700;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  transition:
+    color 0.22s ease,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
+}
+
+.hero-cta span {
+  transition: transform 0.25s var(--ease);
+}
+
+.hero-cta:hover {
+  color: var(--ink);
+  background: var(--lime);
+  border-color: var(--lime-deep);
+  box-shadow: var(--shadow-lime);
+}
+
+.hero-cta:hover span {
+  transform: translateY(3px);
+}
+
+/* "Vendi ora": in basso a destra dell'hero, allineato alla riga di "Scopri gli arrivi" */
+.btn-vendi {
+  position: absolute;
+  right: 0;
+  bottom: clamp(2.5rem, 5vw, 4rem);
+  padding: 0.85rem 1.8rem;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 700;
+  background: var(--lime);
+  border: 1px solid var(--lime-deep);
+  border-radius: 999px;
+  box-shadow: 0 12px 24px -14px rgba(198, 255, 0, 0.9);
+  transition: transform 0.22s var(--ease), background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.btn-vendi:hover {
+  background: var(--lime-bright);
+  box-shadow: 0 18px 32px -18px rgba(198, 255, 0, 0.85);
+}
+
+.hero-sticker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  justify-self: end;
+  width: min(260px, 100%);
+  padding: 1.55rem;
+  background: var(--lime);
+  border: 1px solid var(--lime-deep);
+  border-radius: 26px;
+  box-shadow: var(--shadow-lime);
+  animation:
+    rise 0.7s var(--ease) 0.15s both,
+    float-soft 7s ease-in-out 0.9s infinite;
+}
+
+.hero-star {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.hero-sticker strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.hero-sticker small {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* ---------- Catalogo ---------- */
+
+.catalog {
+  padding-top: 2rem;
+  border-top: 1px solid var(--line-strong);
+  scroll-margin-top: 100px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.8rem;
+}
+
+.section-kicker {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  margin: 0;
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.section-note {
+  max-width: 32ch;
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: right;
+}
+
+.row>* {
+  animation: rise 0.55s var(--ease) both;
+}
+
+.row>*:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.row>*:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.row>*:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.row>*:nth-child(5) {
+  animation-delay: 0.16s;
+}
+
+.row>*:nth-child(6) {
+  animation-delay: 0.2s;
+}
+
+/* ---------- Paginazione ---------- */
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 2.8rem;
+}
+
+.pager-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.15rem;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  transition:
+    color 0.22s ease,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s var(--ease);
+}
+
+.pager-btn:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--lime);
+  border-color: var(--lime-deep);
+}
+
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pager-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 1rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+.pager-count strong {
+  color: var(--lime);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 991.98px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-sticker {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+
+  /* su mobile "Vendi ora" torna nel flusso, sotto al testo */
+  .btn-vendi {
+    position: static;
+    justify-self: start;
+    margin-top: -1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .home {
+    padding-bottom: 3.5rem;
+  }
+
+  .hero {
+    padding-top: 2.5rem;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .section-note {
+    text-align: left;
+  }
+
+  .pager {
+    flex-wrap: wrap;
+  }
+}

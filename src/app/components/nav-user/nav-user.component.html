@@ -1,0 +1,22 @@
+<li class="nav-item" ngbDropdown display="dynamic" placement="bottom-end">
+  <a class="nav-link" tabindex="0" ngbDropdownToggle role="button" aria-label="Menu profilo">
+    <span class="avatar-wrap">
+      <img [src]="user().picture" class="profile-picture" alt="Foto profilo di {{ user().firstName }}" />
+      <span class="status-dot" aria-hidden="true"></span>
+    </span>
+    <span class="user-name d-none d-sm-inline">{{ user().firstName }} {{ user().lastName }}</span>
+  </a>
+
+  <div ngbDropdownMenu class="dropdown-menu">
+    <div class="dropdown-head">
+      <span>Ciao,</span>
+      <strong>{{ user().firstName }}</strong>
+    </div>
+    <a class="logout-item" [routerLink]="['/profile']" ngbDropdownItem>
+      Profilo
+    </a>
+    <a ngbDropdownItem class="logout-item" role="button" (click)="logout()">
+      Logout
+    </a>
+  </div>
+</li>

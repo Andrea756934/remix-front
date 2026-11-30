@@ -1,0 +1,64 @@
+<app-nav-bar></app-nav-bar>
+
+<main class="home">
+    <div class="container">
+        @if (errorMessage()) {
+        <div class="notice-error" role="alert">{{ errorMessage() }}</div>
+        }
+
+        <section class="hero">
+            <div class="hero-copy">
+                <h1 class="hero-title">
+                    Meno sprechi.<br />
+                    Più <span class="hl">stile</span>.
+                </h1>
+                <p class="hero-lead">
+                    Scopri capi selezionati, dai una seconda vita al tuo guardaroba e trova l'affare che stavi
+                    cercando.
+                </p>
+
+                <div class="hero-actions">
+                    <a class="btn hero-cta" href="#arrivi">Scopri gli arrivi <span aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+
+            <button type="button" class="btn-vendi" (click)="apriModalProdotto()">Vendi ora</button>
+        </section>
+
+        <section id="arrivi" class="catalog" aria-labelledby="arrivi-title">
+            <header class="section-head">
+                <div>
+                    <h2 id="arrivi-title" class="section-title">Ultimi arrivi</h2>
+                </div>
+            </header>
+
+            <div class="row g-4">
+                @for (product of products(); track product.id) {
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <app-product-card [product]="product" />
+                </div>
+                }
+            </div>
+
+            @if (totalPages() > 1) {
+            <nav class="pager" aria-label="Paginazione">
+                <button class="btn pager-btn" [disabled]="page() === 1" (click)="goTo(page() - 1)">
+                    <span aria-hidden="true">←</span>
+                    Indietro
+                </button>
+
+                <span class="pager-count">
+                    <strong>{{ page() }}</strong>
+                    <span aria-hidden="true">/</span>
+                    {{ totalPages() }}
+                </span>
+
+                <button class="btn pager-btn" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">
+                    Avanti
+                    <span aria-hidden="true">→</span>
+                </button>
+            </nav>
+            }
+        </section>
+    </div>
+</main>

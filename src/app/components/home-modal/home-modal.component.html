@@ -1,0 +1,103 @@
+<div class="modal-header">
+    <h5 class="modal-title">{{ product ? 'Modifica annuncio' : 'Nuovo annuncio' }}</h5>
+    <button type="button" class="btn-close" aria-label="Chiudi" (click)="activeModal.dismiss()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <div class="form-outline mb-3">
+            <label class="form-label">Titolo</label>
+            <input class="form-control" type="text" maxlength="80" placeholder="Es. Giacca di jeans Levi's"
+                formControlName="title">
+        </div>
+
+        <div class="form-outline mb-3">
+            <label class="form-label">Descrizione</label>
+            <textarea class="form-control" rows="3" maxlength="1000"
+                placeholder="Racconta le condizioni, la vestibilità, eventuali difetti..."
+                formControlName="description"></textarea>
+        </div>
+
+        <div class="row">
+            <div class="col-6 form-outline mb-3">
+                <label class="form-label">Prezzo (€)</label>
+                <input class="form-control" type="number" step="0.01" min="0.5" formControlName="price">
+            </div>
+
+            <div class="col-6 form-outline mb-3">
+                <label class="form-label">Condizione</label>
+                <select class="form-select" formControlName="condition">
+                    @for (c of condizioni; track c.value) {
+                    <option [value]="c.value">{{ c.label }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-outline mb-3">
+            <label class="form-label">Categoria</label>
+            <input class="form-control" type="text" list="categorie" placeholder="Scegli o scrivine una nuova"
+                formControlName="category">
+            <datalist id="categorie">
+                @for (categoria of categorie(); track categoria) {
+                <option [value]="categoria"></option>
+                }
+            </datalist>
+        </div>
+
+        <div class="row">
+            <div class="col-6 form-outline mb-3">
+                <label class="form-label">Brand <span class="opzionale">opzionale</span></label>
+                <input class="form-control" type="text" formControlName="brand">
+            </div>
+
+            <div class="col-6 form-outline mb-3">
+                <label class="form-label">Taglia <span class="opzionale">opzionale</span></label>
+                <input class="form-control" type="text" formControlName="size">
+            </div>
+        </div>
+
+        <div class="form-outline mb-3">
+            <label class="form-label">Foto <span class="opzionale">da 1 a 5</span></label>
+
+            <!-- riga solo informativa: non è cliccabile -->
+            <div class="file-row">
+                @if (caricamentoFoto()) {
+                Caricamento in corso...
+                } @else if (images().length === 0) {
+                Nessun file selezionato
+                } @else {
+                {{ images().length }} / 5 foto caricate
+                }
+            </div>
+
+            <!-- input nativo nascosto: lo apre solo il pulsante -->
+            <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
+
+            <button type="button" class="btn btn-lime btn-file" [disabled]="caricamentoFoto() || images().length >= 5"
+                (click)="fileInput.click()">
+                Scegli file
+            </button>
+
+            <div class="d-flex flex-wrap gap-3 mt-3">
+                @for (url of images(); track url; let i = $index) {
+                <div class="position-relative">
+                    <img [src]="url" alt="Foto prodotto" width="80" height="80" class="foto">
+                    <button type="button" class="btn-close position-absolute top-0 end-0" aria-label="Rimuovi foto"
+                        (click)="rimuoviFoto(i)"></button>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="text-danger">{{ error() }}</div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss()">Annulla</button>
+        <button type="submit" class="btn btn-lime"
+            [disabled]="form.invalid || images().length === 0 || inCorso() || caricamentoFoto()">
+            {{ inCorso() ? 'Salvataggio...' : (product ? 'Salva modifiche' : 'Pubblica') }}
+        </button>
+    </div>
+</form>

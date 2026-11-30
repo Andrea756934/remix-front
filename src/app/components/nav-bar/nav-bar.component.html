@@ -1,0 +1,22 @@
+<nav class="navbar">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/home" aria-label="Remix — home">
+      <span class="brand-mark">R</span>
+      <span class="brand-text">
+        Remix
+      </span>
+    </a>
+
+    <ul class="navbar-nav">
+      <app-nav-user *ifAuthenticated="true; else loginBtn" [user]="currentUser()!" (logout)="logout()"></app-nav-user>
+
+      <ng-template #loginBtn>
+        <li class="nav-item">
+          <a class="btn btn-lime btn-sm nav-cta" routerLink="/login">
+            Accedi
+          </a>
+        </li>
+      </ng-template>
+    </ul>
+  </div>
+</nav>

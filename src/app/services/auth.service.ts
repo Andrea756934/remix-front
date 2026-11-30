@@ -1,0 +1,107 @@
+import { HttpClient } from "@angular/common/http";
+import { computed, inject, Injectable, signal } from "@angular/core";
+import { catchError, map, of, switchMap, tap } from "rxjs";
+import { JwtService } from "./jwt.service";
+import { AddressInput } from "../entities";
+
+export interface Address {
+    id: string,
+    fullName: string,
+    street: string,
+    city: string,
+    country: string,
+    phone?: string
+}
+
+export interface User {
+    id: string,
+    firstName: string,
+    lastName: string,
+    fullname: string,
+    picture: string,
+    email: string,
+    createdAt: Date,
+    addresses?: Address[]
+}
+
+export interface UpdateProfile {
+    firstName?: string,
+    lastName?: string,
+    picture?: string,
+    // se presente sostituisce l'intero elenco; se assente gli indirizzi restano invariati
+    addresses?: Omit<Address, 'id'> & { id?: string }[] | (Omit<Address, 'id'> & { id?: string })[]
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AuthService {
+    protected http = inject(HttpClient);
+    protected jwtSrv = inject(JwtService);
+
+    protected _currentUser = signal<User | null>(null);
+    currentUser = this._currentUser.asReadonly();
+
+    isAuthenticated = computed(() => !!this.currentUser());
+
+    fetchUser() {
+        return this.http.get<User>('/api/user/me')
+            .pipe(
+                catchError((err) => {
+                    if (err.status === 401) {
+                        this.jwtSrv.removeToken();
+                    }
+
+                    return of(null);
+                }),
+                tap(user => this._currentUser.set(user))
+            );
+    }
+
+    login(username: string, password: string) {
+        return this.http.post<{ user: User, token: string }>(
+            '/api/login',
+            { username, password }
+        ).pipe(
+            tap(res => {
+                this.jwtSrv.setToken(res.token);
+            }),
+            map(res => res.user),
+            tap(user => this._currentUser.set(user))
+        );
+    }
+
+    register(firstName: string, lastName: string, picture: string, username: string, password: string, addresses: AddressInput[] = []) {
+        return this.http.post<User>('/api/register', {
+            firstName,
+            lastName,
+            picture,
+            username,
+            password,
+            addresses
+        }).pipe(
+            switchMap(() => this.login(username, password))
+        );
+    }
+
+    updateProfile(data: UpdateProfile) {
+        return this.http.put<User>('/api/user/me', data)
+            .pipe(
+                tap(user => this._currentUser.set(user))
+            );
+    }
+
+    //l'account viene anonimizzato; serve la password per confermare
+    deleteAccount(password: string) {
+        return this.http.delete<void>('/api/user/me', {
+            body: { password }
+        }).pipe(
+            tap(() => this.logout())
+        );
+    }
+
+    logout() {
+        this.jwtSrv.removeToken();
+        this._currentUser.set(null);
+    }
+}

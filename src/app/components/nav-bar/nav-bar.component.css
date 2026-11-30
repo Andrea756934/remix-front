@@ -1,0 +1,152 @@
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  display: block;
+  padding: 0;
+}
+
+.navbar {
+  position: relative;
+  padding: 0.85rem 1rem;
+  /* stesso crema della pagina, quasi opaco: copre il testo che scorre sotto */
+  background: rgba(245, 246, 238, 0.92) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 0;
+  border-bottom: 1px solid rgba(8, 8, 8, 0.12);
+  border-radius: 0;
+  box-shadow: 0 10px 30px -24px rgba(8, 8, 8, 0.5);
+}
+
+.navbar .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1240px;
+}
+
+/* ---------- Logo ---------- */
+
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.2rem 0.3rem;
+  color: var(--ink) !important;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--lime);
+  border: 1px solid var(--lime-deep);
+  border-radius: 13px;
+  box-shadow:
+    0 12px 24px -14px rgba(198, 255, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+
+.navbar-brand:hover .brand-mark {
+  transform: rotate(-8deg) scale(1.05);
+  box-shadow:
+    0 16px 30px -12px rgba(198, 255, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.brand-text small {
+  color: rgba(8, 8, 8, 0.45);
+  font-family: var(--font-body);
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ---------- Destra ---------- */
+
+.navbar-nav {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.btn-lime {
+  color: var(--ink);
+  background: var(--lime);
+  border: 1px solid var(--lime-deep);
+  border-radius: 999px;
+  font-weight: 700;
+  transition:
+    transform 0.22s var(--ease),
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.btn-lime:hover,
+.btn-lime:focus-visible {
+  color: var(--ink);
+  background: var(--lime-bright);
+  border-color: var(--lime-deep);
+  outline-color: var(--ink);
+  box-shadow: 0 18px 32px -18px rgba(198, 255, 0, 0.85);
+}
+
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.46rem 0.9rem;
+  font-size: 0.82rem;
+  box-shadow: none;
+}
+
+@media (max-width: 575.98px) {
+  .navbar {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .navbar-brand {
+    gap: 0.55rem;
+    font-size: 1.1rem;
+  }
+
+  .navbar-brand .brand-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 0.95rem;
+    border-radius: 11px;
+  }
+
+  .brand-text small {
+    display: none;
+  }
+}

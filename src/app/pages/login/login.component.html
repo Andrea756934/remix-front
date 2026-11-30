@@ -1,0 +1,52 @@
+<div class="auth-page">
+    <div class="auth-shell">
+        <aside class="auth-aside">
+            <div class="auth-aside-inner">
+                <a class="auth-brand" aria-label="Remix — login">
+                    <span class="brand-mark">R</span>
+                    <span>Remix</span>
+                </a>
+
+                <div class="auth-aside-body">
+                    <h2 class="auth-aside-title">
+                        La moda gira<br />
+                        <span class="hl">Il pianeta respira</span>
+                    </h2>
+                    <p class="auth-aside-copy">Compra e vendi capi già amati. Meno sprechi, più stile.</p>
+                </div>
+                <span class="auth-aside-foot">© Remix — Second hand marketplace</span>
+            </div>
+        </aside>
+
+        <section class="auth-card">
+            <header class="auth-header">
+                <h1 class="auth-title">Bentornato</h1>
+                <p class="auth-subtitle">Accedi per vedere i tuoi annunci e i nuovi arrivi.</p>
+            </header>
+
+            <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="login()">
+                <div class="field">
+                    <label class="form-label" for="login-email">Email</label>
+                    <input id="login-email" class="form-control" type="email" placeholder="nome@esempio.it"
+                        formControlName="username" autocomplete="email" />
+                </div>
+
+                <div class="field">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input id="login-password" class="form-control" type="password" placeholder="••••••••"
+                        formControlName="password" autocomplete="current-password" />
+                </div>
+
+                @if (errorMessage()) {
+                <div class="notice-error" role="alert">{{ errorMessage() }}</div>
+                }
+
+                <button [disabled]="loginForm.invalid" type="submit" class="btn btn-lime auth-submit">
+                    Accedi
+                </button>
+
+                <p class="auth-switch">Non hai un account? <a routerLink="/register">Registrati</a></p>
+            </form>
+        </section>
+    </div>
+</div>

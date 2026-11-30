@@ -1,0 +1,47 @@
+<article class="product-card">
+  <div class="card-media">
+    <img [src]="product().images[0]" class="card-img" [alt]="product().title" loading="lazy" />
+
+    @switch (product().condition) {
+    @case ('new_with_tag') {
+    <span class="condition-chip is-new">Nuovo con cartellino</span>
+    }
+    @case ('new') {
+    <span class="condition-chip is-new">Nuovo</span>
+    }
+    @case ('very_good') {
+    <span class="condition-chip">Ottimo</span>
+    }
+    @case ('good') {
+    <span class="condition-chip">Buono</span>
+    }
+    @case ('satisfactory') {
+    <span class="condition-chip">Discreto</span>
+    }
+    }
+
+    @if(editable()) {
+    <button type="button" class="btn-edit" (click)="edit.emit(product())">Modifica prodotto</button>
+    }
+
+    @if(product().status === 'sold') {
+    <span class="status-chip is-sold">Venduto</span>
+    }
+    @else if (product().status === 'paused') {
+    <span class="status-chip">Sospeso</span>
+    }
+  </div>
+
+  <div class="card-body">
+    @if (product().brand) {
+    <span class="card-brand">{{ product().brand }}</span>
+    }
+
+    <h3 class="card-title">{{ product().title }}</h3>
+
+    <div class="card-foot">
+      <span class="card-price">{{ product().price | currency: 'EUR' : 'symbol' : '1.0-2' }}</span>
+      <span class="card-dot" aria-hidden="true"></span>
+    </div>
+  </div>
+</article>

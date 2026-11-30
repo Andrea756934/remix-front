@@ -1,0 +1,165 @@
+:host {
+    display: block;
+}
+
+.landing {
+    --lime: #c6ff00;
+    --ink: #080808;
+    --muted: #6b6b63;
+
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--ink);
+}
+
+/* barra in alto */
+.landing-nav {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 4rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--lime);
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(198, 255, 0, .45);
+}
+
+.brand-name {
+    font-weight: 800;
+    font-size: 1.25rem;
+}
+
+.landing-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.link {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* contenuto: testo a sinistra, foto a destra a tutta altezza */
+.landing-grid {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 4rem;
+}
+
+.landing-text {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.03em;
+}
+
+/* evidenziatore lime sotto il testo, come nel login */
+.highlight {
+    background: linear-gradient(transparent 62%, var(--lime) 62%, var(--lime) 92%, transparent 92%);
+}
+
+.subtitle {
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+/* bottone pill lime, come "Accedi" */
+.btn-pill {
+    display: inline-block;
+    padding: .9rem 2.25rem;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 28px rgba(198, 255, 0, .4);
+}
+
+.btn-pill-sm {
+    padding: .55rem 1.4rem;
+    box-shadow: none;
+}
+
+.btn-ghost {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 3px solid var(--lime);
+}
+
+/* foto a destra con fade verso sinistra */
+.landing-image {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 62%;
+    background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80');
+    background-size: cover;
+    background-position: center;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+}
+
+@media (max-width: 991px) {
+
+    .landing-nav,
+    .landing-grid {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+
+    .landing-image {
+        width: 100%;
+        opacity: .2;
+        -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+        mask-image: linear-gradient(to bottom, #000, transparent);
+    }
+}
