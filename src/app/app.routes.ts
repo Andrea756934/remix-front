@@ -4,11 +4,16 @@ import { LoginComponent } from "./pages/login/login.component";
 import { HomeComponent } from "./pages/home/home.component";
 import { ProfileComponent } from "./pages/profile/profile.component";
 import { LandingPageComponent } from "./pages/landing-page/landing-page.component";
+import { ProductComponent } from "./pages/product/product.component";
 
 export const routes: Routes = [
     {
         path: 'home',
         component: HomeComponent
+    },
+    {
+        path: 'product/:id',
+        component: ProductComponent
     },
     {
         path: 'profile',

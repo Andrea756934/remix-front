@@ -1,0 +1,132 @@
+<app-nav-bar />
+
+<main class="detail">
+    <div class="container">
+        <a class="back" routerLink="/home">Torna agli annunci</a>
+
+        @if (error()) {
+        <p class="notice">{{ error() }}</p>
+        }
+
+        @if (product(); as p) {
+        <div class="detail-grid">
+
+            <!-- Galleria -->
+            <section class="gallery">
+                <div class="gallery-main">
+                    <img [src]="p.images[selectedImage()]" [alt]="p.title">
+
+                    @if (p.status === 'sold') {
+                    <span class="status-chip is-sold">Venduto</span>
+                    } @else if (p.status === 'paused') {
+                    <span class="status-chip">Sospeso</span>
+                    }
+                </div>
+
+                @if (p.images.length > 1) {
+                <div class="thumbs">
+                    @for (url of p.images; track url; let i = $index) {
+                    <button type="button" class="thumb" [class.active]="selectedImage() === i" (click)="selectImage(i)">
+                        <img [src]="url" [alt]="p.title + ' ' + (i + 1)">
+                    </button>
+                    }
+                </div>
+                }
+            </section>
+
+            <!-- Informazioni -->
+            <section class="info">
+                @if (p.brand) {
+                <span class="brand">{{ p.brand }}</span>
+                }
+
+                <h1 class="title">{{ p.title }}</h1>
+
+                <div class="prices">
+                    <span class="price">{{ p.price | currency: 'EUR' : 'symbol' : '1.0-2' }}</span>
+                    <span class="price-fee">{{ priceWithFee() | currency: 'EUR' : 'symbol' : '1.0-2' }} con commissione
+                        di servizio</span>
+                </div>
+
+                <dl class="specs">
+                    <div class="spec">
+                        <dt>Condizione</dt>
+                        <dd>{{ conditions[p.condition] }}</dd>
+                    </div>
+                    @if (p.size) {
+                    <div class="spec">
+                        <dt>Taglia</dt>
+                        <dd>{{ p.size }}</dd>
+                    </div>
+                    }
+                    <div class="spec">
+                        <dt>Categoria</dt>
+                        <dd>{{ p.category }}</dd>
+                    </div>
+                    <div class="spec">
+                        <dt>Pubblicato il</dt>
+                        <dd>{{ p.createdAt | date: 'dd/MM/yyyy' }}</dd>
+                    </div>
+                </dl>
+
+                <p class="description">{{ p.description }}</p>
+
+                <!-- Azioni -->
+                <div class="actions">
+                    @if (IsOwner()) {
+                    <span class="own">È un tuo annuncio: lo gestisci dal profilo.</span>
+                    <a class="btn-main" routerLink="/profilo">Vai al profilo</a>
+                    } @else if (p.status !== 'active') {
+                    <span class="own">Questo annuncio non è più disponibile.</span>
+                    } @else {
+                    <button type="button" class="btn-main">Compra ora</button>
+                    <button type="button" class="btn-ghost">Scrivi al venditore</button>
+                    }
+                </div>
+
+                <!-- Venditore -->
+                @if (seller(); as s) {
+                <div class="seller">
+                    @if (s.picture) {
+                    <img class="seller-avatar" [src]="s.picture" [alt]="s.fullname">
+                    }
+                    <div>
+                        <span class="seller-label">Venduto da</span>
+                        <strong>{{ s.fullname }}</strong>
+                    </div>
+                </div>
+                }
+            </section>
+        </div>
+
+        <!-- Recensioni -->
+        <section class="reviews">
+            <h2 class="section-title">
+                Recensioni
+                <span class="count">{{ ratingsCount() }}</span>
+            </h2>
+
+            @if (ratingsCount() > 0) {
+            <p class="average">Valutazione media: <strong>{{ averageRating() }} / 5</strong></p>
+            }
+
+            @for (review of reviews(); track review.id) {
+            <article class="review">
+                <header>
+                    <strong>{{ authorName(review) }}</strong>
+                    <span class="stars" [attr.aria-label]="review.rating + ' su 5'">
+                        {{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }}
+                    </span>
+                    <span class="muted">{{ review.createdAt | date: 'dd/MM/yyyy' }}</span>
+                </header>
+                @if (review.comment) {
+                <p>{{ review.comment }}</p>
+                }
+            </article>
+            } @empty {
+            <p class="muted">Ancora nessuna recensione.</p>
+            }
+        </section>
+        }
+    </div>
+</main>

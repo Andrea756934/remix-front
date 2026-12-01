@@ -167,6 +167,8 @@ export interface Order {
     buyer: User,
     seller: User,
     amount: number,                 // in centesimi: dividi per 100 per mostrarlo
+    platformFee: number,
+    sellerAmount: number,
     currency: string,
     status: OrderStatus,
     shippingAddress: ShippingAddress,

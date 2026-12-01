@@ -1,4 +1,4 @@
-<article class="product-card">
+<article class="product-card" (click)="openCard()">
   <div class="card-media">
     <img [src]="product().images[0]" class="card-img" [alt]="product().title" loading="lazy" />
 
@@ -20,10 +20,6 @@
     }
     }
 
-    @if(editable()) {
-    <button type="button" class="btn-edit" (click)="edit.emit(product())">Modifica prodotto</button>
-    }
-
     @if(product().status === 'sold') {
     <span class="status-chip is-sold">Venduto</span>
     }
@@ -40,8 +36,22 @@
     <h3 class="card-title">{{ product().title }}</h3>
 
     <div class="card-foot">
-      <span class="card-price">{{ product().price | currency: 'EUR' : 'symbol' : '1.0-2' }}</span>
+      <div class="card-prices">
+        <span class="card-price">{{ product().price | currency: 'EUR' : 'symbol' : '1.0-2' }}</span>
+        <span class="card-price-fee">
+          {{ priceWithFee() | currency: 'EUR' : 'symbol' : '1.0-2' }} incl.
+          <svg class="fee-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3 5 5.6v5.1c0 4.2 2.9 8.2 7 9.3 4.1-1.1 7-5.1 7-9.3V5.6L12 3Z" />
+            <path d="m8.6 11.7 2.3 2.3 4.5-4.5" />
+          </svg>
+        </span>
+      </div>
+
+      @if (editable()) {
+      <button type="button" class="btn-edit" (click)="edit.emit(product()); $event.stopPropagation()">Modifica</button>
+      } @else {
       <span class="card-dot" aria-hidden="true"></span>
+      }
     </div>
   </div>
 </article>

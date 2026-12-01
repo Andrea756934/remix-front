@@ -17,6 +17,10 @@ export class productService {
         return this.http.get<ProductList>('/api/product/mine', { params: this.toParams(filters) });
     }
 
+    findById(id: string) {
+        return this.http.get<Product>(`/api/product/${id}`);
+    }
+
     add(product: ProductInput) {
         return this.http.post<Product>('/api/product', product);
     }
