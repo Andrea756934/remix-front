@@ -1,0 +1,72 @@
+<app-nav-bar />
+
+<main class="chat-page">
+    <div class="container">
+        <div class="chat-layout">
+
+            <!-- Elenco conversazioni -->
+            <aside class="conversations">
+                <h1 class="chat-title">Messaggi</h1>
+
+                @for (conversation of conversations(); track conversation.id) {
+                <a class="conversation" [routerLink]="['/chat', conversation.id]"
+                    [class.active]="conversation.id === activeId()">
+                    <img class="avatar" [src]="other(conversation).picture || 'avatar.png'"
+                        [alt]="other(conversation).fullname">
+                    <div class="conversation-body">
+                        <strong>{{ other(conversation).fullname }}</strong>
+                        <span class="product-name">{{ conversation.product.title }}</span>
+                        <span class="last">{{ conversation.lastMessage ?? 'Nessun messaggio' }}</span>
+                    </div>
+                    @if (conversation.unreadCount > 0) {
+                    <span class="unread">{{ conversation.unreadCount }}</span>
+                    }
+                </a>
+                } @empty {
+                <p class="muted">Nessuna conversazione. Apri un annuncio e scrivi al venditore.</p>
+                }
+            </aside>
+
+            <!-- Conversazione aperta -->
+            <section class="thread">
+                @if (active(); as c) {
+                <header class="thread-head">
+                    <img class="avatar" [src]="other(c).picture || 'avatar.png'" [alt]="other(c).fullname">
+                    <div>
+                        <strong>{{ other(c).fullname }}</strong>
+                        <a class="product-link" [routerLink]="['/product', c.product.id]">{{ c.product.title }}</a>
+                    </div>
+                </header>
+
+                <div class="messages" #list>
+                    @for (m of messages(); track m.id) {
+                    <div class="bubble" [class.mine]="isMine(m)">
+                        <p>{{ m.text }}</p>
+                        <span class="time">
+                            {{ m.createdAt | date: 'dd/MM HH:mm' }}
+                            @if (isMine(m)) {
+                            <span>{{ m.read ? '· letto' : '· inviato' }}</span>
+                            }
+                        </span>
+                    </div>
+                    } @empty {
+                    <p class="muted">Scrivi il primo messaggio.</p>
+                    }
+                </div>
+
+                <form class="composer" [formGroup]="form" (ngSubmit)="send()">
+                    <input class="form-control" type="text" maxlength="1000" placeholder="Scrivi un messaggio..."
+                        formControlName="text">
+                    <button type="submit" class="btn-send" [disabled]="form.invalid || sending()">Invia</button>
+                </form>
+
+                @if (error()) {
+                <div class="text-danger small">{{ error() }}</div>
+                }
+                } @else {
+                <p class="muted empty">Seleziona una conversazione.</p>
+                }
+            </section>
+        </div>
+    </div>
+</main>

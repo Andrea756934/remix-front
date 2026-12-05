@@ -5,6 +5,7 @@ import { HomeComponent } from "./pages/home/home.component";
 import { ProfileComponent } from "./pages/profile/profile.component";
 import { LandingPageComponent } from "./pages/landing-page/landing-page.component";
 import { ProductComponent } from "./pages/product/product.component";
+import { ChatComponent } from "./pages/chat/chat.component";
 
 export const routes: Routes = [
     {
@@ -14,6 +15,14 @@ export const routes: Routes = [
     {
         path: 'product/:id',
         component: ProductComponent
+    },
+    {
+        path: 'chat',
+        component: ChatComponent
+    },
+    {
+        path: 'chat/:id',
+        component: ChatComponent
     },
     {
         path: 'profile',

@@ -2,7 +2,7 @@
 
 <main class="detail">
     <div class="container">
-        <a class="back" routerLink="/home">Torna agli annunci</a>
+        <a class="back link-lime" routerLink="/home">Torna agli annunci</a>
 
         @if (error()) {
         <p class="notice">{{ error() }}</p>
@@ -80,7 +80,9 @@
                     <span class="own">Questo annuncio non è più disponibile.</span>
                     } @else {
                     <button type="button" class="btn-main">Compra ora</button>
-                    <button type="button" class="btn-ghost">Scrivi al venditore</button>
+                    <button type="button" class="btn-ghost" [disabled]="contacting()" (click)="contactSeller()">
+                        {{ contacting() ? 'Apertura chat...' : 'Scrivi al venditore' }}
+                    </button>
                     }
                 </div>
 

@@ -2,11 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { productService } from '../../services/product.service';
 import { UserService } from '../../services/user.service';
+import { ChatService } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
 import { Product, ProductCondition, Review, User } from '../../entities';
 import { ReviewService } from '../../services/review.service';
 import { NavbarComponent } from '../../components/nav-bar/nav-bar.component';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Router } from '@angular/router';
 
 const FEE_PERCENT = 5;
 
@@ -23,10 +25,12 @@ const FEE_PERCENT = 5;
 })
 export class ProductComponent {
   protected route = inject(ActivatedRoute);
+  protected router = inject(Router);
   protected productSrv = inject(productService);
   protected reviewSrv = inject(ReviewService);
   protected userSrv = inject(UserService);
   protected authSrv = inject(AuthService);
+  protected chatSrv = inject(ChatService);
 
   product = signal<Product | null>(null);
   seller = signal<User | null>(null);
@@ -35,6 +39,7 @@ export class ProductComponent {
   ratingsCount = signal(0);
   selectedImage = signal(0);
   error = signal<string | null>(null);
+  contacting = signal(false);
 
   conditions: Record<ProductCondition, string> = {
     new_with_tag: 'Nuovo con cartellino',
@@ -62,7 +67,7 @@ export class ProductComponent {
       const id = params.get('id');
       if (id) {
         this.selectedImage.set(0);
-        this
+        this.fetch(id);
       }
     });
   }
@@ -107,6 +112,31 @@ export class ProductComponent {
       },
       error: () => {
         this.reviews.set([]);
+      }
+    });
+  }
+
+  contactSeller() {
+    const prodotto = this.product();
+    if (!prodotto || this.contacting()) {
+      return;
+    }
+
+    // senza login si va alla pagina di accesso 
+    if (!this.authSrv.isAuthenticated()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    this.contacting.set(true);
+    this.chatSrv.start(prodotto.id).subscribe({
+      next: (conversation) => {
+        this.contacting.set(false);
+        this.router.navigate(['/chat', conversation.id]);
+      },
+      error: (res) => {
+        this.contacting.set(false);
+        this.error.set(res.error?.message ?? 'Impossibile aprire la chat');
       }
     });
   }

@@ -3,6 +3,7 @@ import { computed, inject, Injectable, signal } from "@angular/core";
 import { catchError, map, of, switchMap, tap } from "rxjs";
 import { JwtService } from "./jwt.service";
 import { AddressInput } from "../entities";
+import { SocketService } from "./socket.service";
 
 export interface Address {
     id: string,
@@ -38,6 +39,7 @@ export interface UpdateProfile {
 export class AuthService {
     protected http = inject(HttpClient);
     protected jwtSrv = inject(JwtService);
+    private socketSrv = inject(SocketService);
 
     protected _currentUser = signal<User | null>(null);
     currentUser = this._currentUser.asReadonly();
@@ -54,7 +56,12 @@ export class AuthService {
 
                     return of(null);
                 }),
-                tap(user => this._currentUser.set(user))
+                tap(user => {
+                    this._currentUser.set(user);
+                    if (!user) {
+                        this.socketSrv.connect();
+                    }
+                })
             );
     }
 
@@ -65,6 +72,7 @@ export class AuthService {
         ).pipe(
             tap(res => {
                 this.jwtSrv.setToken(res.token);
+                this.socketSrv.connect();
             }),
             map(res => res.user),
             tap(user => this._currentUser.set(user))
@@ -103,5 +111,6 @@ export class AuthService {
     logout() {
         this.jwtSrv.removeToken();
         this._currentUser.set(null);
+        this.socketSrv.disconnect();
     }
 }

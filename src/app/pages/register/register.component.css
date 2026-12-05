@@ -528,15 +528,15 @@
   color: var(--ink);
   font-weight: 800;
   text-decoration: none;
-  box-shadow: inset 0 -0.16em 0 var(--lime);
+  box-shadow: inset 0 -0.35em 0 var(--lime);
   transition:
-    box-shadow 0.22s var(--ease),
-    color 0.22s ease;
+    box-shadow 0.34s var(--ease),
+    color 0.34s ease;
 }
 
 .auth-switch a:hover {
   color: var(--ink);
-  box-shadow: inset 0 -1em 0 var(--lime);
+  box-shadow: inset 0 -1.15em 0 var(--lime);
 }
 
 /* ---------- Responsive ---------- */

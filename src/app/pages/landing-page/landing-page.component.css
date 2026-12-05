@@ -127,13 +127,6 @@ h1 {
     box-shadow: none;
 }
 
-.btn-ghost {
-    color: var(--ink);
-    font-weight: 700;
-    text-decoration: none;
-    border-bottom: 3px solid var(--lime);
-}
-
 /* foto a destra con fade verso sinistra */
 .landing-image {
     position: absolute;
