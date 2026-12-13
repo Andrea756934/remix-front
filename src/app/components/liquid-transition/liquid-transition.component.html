@@ -1,0 +1,81 @@
+@if (liquid.active()) {
+  <div
+    class="liquid"
+    [attr.data-phase]="liquid.phase()"
+    [attr.data-origin]="liquid.origin()"
+    aria-hidden="true"
+  >
+    <svg class="liquid__defs" width="0" height="0" focusable="false">
+      <defs>
+        <filter
+          id="liquid-goo"
+          x="-40%"
+          y="-40%"
+          width="180%"
+          height="180%"
+          color-interpolation-filters="sRGB"
+        >
+          <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur" />
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="1 0 0 0 0
+                    0 1 0 0 0
+                    0 0 1 0 0
+                    0 0 0 24 -10"
+            result="goo"
+          />
+          <feMorphology in="goo" operator="dilate" radius="7" result="rimShape" />
+          <feFlood flood-color="#a4d900" result="rimColor" />
+          <feComposite in="rimColor" in2="rimShape" operator="in" result="rim" />
+          <feGaussianBlur in="rim" stdDeviation="5" result="rimGlow" />
+          <feMerge result="merged">
+            <feMergeNode in="rimGlow" />
+            <feMergeNode in="goo" />
+          </feMerge>
+          <feDropShadow
+            in="merged"
+            dx="0"
+            dy="0"
+            stdDeviation="18"
+            flood-color="#a4d900"
+            flood-opacity="0.5"
+            result="halo"
+          />
+          <feDropShadow
+            in="halo"
+            dx="0"
+            dy="0"
+            stdDeviation="5"
+            flood-color="#c6ff00"
+            flood-opacity="0.7"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- sicurezza: nero pieno attorno al momento del cambio pagina -->
+    <div class="liquid__fill"></div>
+
+    <div class="liquid__goo">
+      @for (blob of blobs; track $index) {
+        <span
+          class="liquid__blob"
+          [style.--size]="blob.size + 'vmax'"
+          [style.--bx]="blob.x + '%'"
+          [style.--by]="blob.y + '%'"
+          [style.--px]="blob.x"
+          [style.--rot]="blob.rot + 'deg'"
+          [style.--dx]="blob.dx + 'vmax'"
+          [style.--dy]="blob.dy + 'vmax'"
+          [style.--ex]="blob.ex + 'vmax'"
+          [style.--ey]="blob.ey + 'vmax'"
+          [style.--cover-jitter]="blob.coverJitter"
+          [style.--reveal-jitter]="blob.revealJitter"
+          [style.--cover-duration]="blob.coverDuration + 'ms'"
+          [style.--reveal-duration]="blob.revealDuration + 'ms'"
+        ></span>
+      }
+    </div>
+  </div>
+}

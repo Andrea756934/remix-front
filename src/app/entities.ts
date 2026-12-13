@@ -138,7 +138,7 @@ export interface Conversation {
     seller: User,
     lastMessage?: string,
     lastMessageAt?: string,
-    unreadCount: number,
+    unReadCount: number,
     createdAt: string
 }
 

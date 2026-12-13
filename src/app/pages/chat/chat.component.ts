@@ -42,7 +42,7 @@ export class ChatComponent {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       this.activeId.set(params.get('id'));
       this.messages.set([]);
-      this.fetchConversation();
+      this.fetchMessages(true);
     });
 
     this.fetchConversation();
@@ -64,7 +64,7 @@ export class ChatComponent {
     });
 
     // l'altro ha letto i miei messaggi 
-    this.socketSrv.on<{ conversation: string }>('messages:new')
+    this.socketSrv.on<{ conversation: string }>('messages:read')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(event => {
         if (event.conversation === this.activeId()) {

@@ -4,6 +4,7 @@ import { catchError, map, of, switchMap, tap } from "rxjs";
 import { JwtService } from "./jwt.service";
 import { AddressInput } from "../entities";
 import { SocketService } from "./socket.service";
+import { MessageUnreadService } from "./message-unread.service";
 
 export interface Address {
     id: string,
@@ -40,6 +41,7 @@ export class AuthService {
     protected http = inject(HttpClient);
     protected jwtSrv = inject(JwtService);
     private socketSrv = inject(SocketService);
+    private messUnreadSrv = inject(MessageUnreadService);
 
     protected _currentUser = signal<User | null>(null);
     currentUser = this._currentUser.asReadonly();
@@ -58,8 +60,9 @@ export class AuthService {
                 }),
                 tap(user => {
                     this._currentUser.set(user);
-                    if (!user) {
+                    if (user) {
                         this.socketSrv.connect();
+                        this.messUnreadSrv.start(user.id);
                     }
                 })
             );
@@ -75,7 +78,10 @@ export class AuthService {
                 this.socketSrv.connect();
             }),
             map(res => res.user),
-            tap(user => this._currentUser.set(user))
+            tap(user => {
+                this._currentUser.set(user);
+                this.messUnreadSrv.start(user.id);
+            })
         );
     }
 
@@ -112,5 +118,6 @@ export class AuthService {
         this.jwtSrv.removeToken();
         this._currentUser.set(null);
         this.socketSrv.disconnect();
+        this.messUnreadSrv.reset();
     }
 }

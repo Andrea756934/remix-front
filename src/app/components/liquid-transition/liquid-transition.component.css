@@ -1,0 +1,146 @@
+/* =========================================================
+   Transizione liquida Login <-> Registrazione
+   Campo di metaball: la pagina viene allagata da un'onda di
+   bolle nere che si fondono tra loro (filtro goo) con bordo
+   lime luminoso, poi la massa si scioglie e defluisce.
+   ========================================================= */
+
+:host {
+  display: contents;
+}
+
+.liquid {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  overflow: hidden;
+  cursor: progress;
+  pointer-events: auto;
+}
+
+.liquid__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Strato di sicurezza: garantisce il nero pieno nel momento esatto
+   del cambio pagina, senza mai muoversi (solo dissolvenza). */
+.liquid__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+}
+
+.liquid[data-phase='cover'] .liquid__fill {
+  animation: liquid-fill-in 150ms linear 330ms both;
+}
+
+.liquid[data-phase='reveal'] .liquid__fill {
+  animation: liquid-fill-out 120ms linear both;
+}
+
+/* Il filtro goo fonde le bolle e disegna bordo + alone lime. */
+.liquid__goo {
+  position: absolute;
+  inset: 0;
+  filter: url(#liquid-goo);
+}
+
+.liquid__blob {
+  position: absolute;
+  left: calc(var(--bx) - var(--size) / 2);
+  top: calc(var(--by) - var(--size) * 0.43);
+  width: var(--size);
+  height: calc(var(--size) * 0.86);
+  background: var(--ink);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* ---------- Onda di copertura ----------
+   Il ritardo cresce con la distanza dal lato nero della pagina:
+   le bolle non scorrono tutte insieme, la massa "allaga". */
+
+.liquid[data-origin='left'] .liquid__blob {
+  --cover-delay: calc(max(0ms, var(--px) * 1.7ms + var(--cover-jitter) * 1ms));
+  --reveal-delay: calc(max(0ms, (100 - var(--px)) * 1.1ms + var(--reveal-jitter) * 1ms));
+}
+
+.liquid[data-origin='right'] .liquid__blob {
+  --cover-delay: calc(max(0ms, (100 - var(--px)) * 1.7ms + var(--cover-jitter) * 1ms));
+  --reveal-delay: calc(max(0ms, var(--px) * 1.1ms + var(--reveal-jitter) * 1ms));
+}
+
+.liquid[data-phase='cover'] .liquid__blob {
+  animation: liquid-in var(--cover-duration) cubic-bezier(0.33, 1, 0.68, 1) var(--cover-delay) both;
+}
+
+.liquid[data-phase='reveal'] .liquid__blob {
+  animation: liquid-out var(--reveal-duration) cubic-bezier(0.45, 0, 0.25, 1) var(--reveal-delay)
+    both;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes liquid-fill-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes liquid-fill-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* Le bolle nascono dal nulla (scale 0.05) con una piccola spinta
+   dal bordo: niente traslazioni da un lato all'altro. */
+@keyframes liquid-in {
+  0% {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(0.05) rotate(var(--rot));
+  }
+
+  62% {
+    transform: translate3d(calc(var(--dx) * 0.25), calc(var(--dy) * 0.25), 0) scale(1.07)
+      rotate(calc(var(--rot) * 0.3));
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+/* Al contrario: la massa si sgonfia e gli schizzi volano via. */
+@keyframes liquid-out {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+
+  28% {
+    transform: translate3d(calc(var(--ex) * 0.15), calc(var(--ey) * 0.15), 0) scale(1.05)
+      rotate(calc(var(--rot) * 0.3));
+  }
+
+  100% {
+    transform: translate3d(var(--ex), var(--ey), 0) scale(0.05) rotate(var(--rot));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid {
+    display: none;
+  }
+}

@@ -1,8 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterModule } from "@angular/router";
+import { Router, RouterLink, RouterModule } from "@angular/router";
 import { NavUserComponent } from "../nav-user/nav-user.component";
 import { AuthService } from '../../services/auth.service';
+import { MessageUnreadService } from '../../services/message-unread.service';
 import { IfAuthenticatedDirective } from "../../utils/if-authenticated.directive";
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-nav-bar',
@@ -10,7 +12,8 @@ import { IfAuthenticatedDirective } from "../../utils/if-authenticated.directive
     RouterLink,
     NavUserComponent,
     RouterModule,
-    IfAuthenticatedDirective
+    IfAuthenticatedDirective,
+    ReactiveFormsModule
   ],
   templateUrl: './nav-bar.component.html',
   styleUrl: './nav-bar.component.css',
@@ -18,8 +21,16 @@ import { IfAuthenticatedDirective } from "../../utils/if-authenticated.directive
 export class NavbarComponent {
   private authSrv = inject(AuthService);
   private router = inject(Router);
+  protected messUnreadSrv = inject(MessageUnreadService);
 
   currentUser = this.authSrv.currentUser;
+  search = new FormControl('', { nonNullable: true });
+
+  submitSearch() {
+    const term = this.search.value.trim();
+    console.log('SEARCH', term);
+    this.router.navigate(['/home'], { queryParams: { search: term || null } });
+  }
 
   logout() {
     this.authSrv.logout();

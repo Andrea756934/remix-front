@@ -45,7 +45,8 @@
                     Accedi
                 </button>
 
-                <p class="auth-switch">Non hai un account? <a routerLink="/register">Registrati</a></p>
+                <p class="auth-switch">Non hai un account? <a href="/register"
+                        (click)="switchToRegister($event)">Registrati</a></p>
             </form>
         </section>
     </div>

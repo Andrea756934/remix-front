@@ -7,6 +7,21 @@
       </span>
     </a>
 
+    <form class="search" (submit)="$event.preventDefault(); submitSearch()" role="search">
+      <input type="search" class="search-input" placeholder="Cerca capi, brand..." [formControl]="search"
+        aria-label="Cerca">
+      <button type="submit" class="search-btn" aria-label="Cerca">🔍</button>
+    </form>
+
+    <li class="nav-item" *ifAuthenticated="true">
+      <a class="nav-pill" routerLink="/chat">
+        Messaggi
+        @if (messUnreadSrv.total() > 0) {
+        <span class="nav-badge">{{ messUnreadSrv.total() }}</span>
+        }
+      </a>
+    </li>
+
     <ul class="navbar-nav">
       <app-nav-user *ifAuthenticated="true; else loginBtn" [user]="currentUser()!" (logout)="logout()"></app-nav-user>
 

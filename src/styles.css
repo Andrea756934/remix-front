@@ -184,34 +184,15 @@ a {
 }
 
 /* =========================================================
-   Transizioni Login <-> Registrazione (View Transitions)
-   Il pannello scuro e la card del form si scambiano di lato
+   Transizioni Login <-> Registrazione
+   La transizione liquida vive in
+   components/liquid-transition/liquid-transition.component.css
    ========================================================= */
 
-/* La durata dello spostamento laterale dei due pannelli */
-::view-transition-group(auth-aside),
-::view-transition-group(auth-card) {
-  animation-duration: 680ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  animation-fill-mode: both;
-}
-
-/* Il pannello scuro passa sopra al form durante lo spostamento */
-::view-transition-group(auth-aside) {
-  z-index: 1;
-}
-
-/* Il contenuto (testo del pannello e form) si aggiorna subito,
-   così il pannello scorre già con i testi della nuova pagina */
-::view-transition-old(auth-aside),
-::view-transition-new(auth-aside),
-::view-transition-old(auth-card),
-::view-transition-new(auth-card) {
-  animation-duration: 140ms;
-  animation-delay: 0ms;
-  animation-timing-function: ease;
-  animation-fill-mode: both;
-  mix-blend-mode: normal;
+/* Blocca lo scroll della pagina mentre il pannello liquido è attivo */
+html.is-liquid-transition,
+html.is-liquid-transition body {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

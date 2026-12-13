@@ -1,0 +1,8 @@
+@if (messUnreadSrv.incoming(); as incoming) {
+<div class="toast-msg" role="status" (click)="open()">
+    <strong>{{ incoming.from }}</strong>
+    <span>{{ incoming.message.text }}</span>
+    <button type="button" class="close" aria-label="Chiudi"
+        (click)="messUnreadSrv.dismiss(); $event.stopPropagation()">×</button>
+</div>
+}

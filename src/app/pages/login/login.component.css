@@ -37,7 +37,6 @@
   color: #fff;
   background: var(--ink);
   isolation: isolate;
-  view-transition-name: auth-aside;
   border-radius: var(--radius-xl) 0 0 var(--radius-xl);
 }
 
@@ -222,7 +221,6 @@
   padding: clamp(26px, 3.6vw, 54px);
   overflow-y: auto;
   background: var(--paper);
-  view-transition-name: auth-card;
 }
 
 .auth-header {
@@ -429,13 +427,11 @@
 
   .auth-aside {
     padding: 24px 26px 28px;
-    view-transition-name: none;
     border-radius: 0;
   }
 
   .auth-card {
     overflow-y: visible;
-    view-transition-name: none;
   }
 
   .auth-aside::after {

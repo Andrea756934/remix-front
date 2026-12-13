@@ -18,8 +18,8 @@
                         <span class="product-name">{{ conversation.product.title }}</span>
                         <span class="last">{{ conversation.lastMessage ?? 'Nessun messaggio' }}</span>
                     </div>
-                    @if (conversation.unreadCount > 0) {
-                    <span class="unread">{{ conversation.unreadCount }}</span>
+                    @if (conversation.unReadCount > 0) {
+                    <span class="unread">{{ conversation.unReadCount }}</span>
                     }
                 </a>
                 } @empty {
@@ -43,7 +43,6 @@
                     <div class="bubble" [class.mine]="isMine(m)">
                         <p>{{ m.text }}</p>
                         <span class="time">
-                            {{ m.createdAt | date: 'dd/MM HH:mm' }}
                             @if (isMine(m)) {
                             <span>{{ m.read ? '· letto' : '· inviato' }}</span>
                             }

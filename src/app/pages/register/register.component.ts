@@ -1,19 +1,19 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AddressInput } from '../../entities';
+import { LiquidTransitionService } from '../../services/liquid-transition.service';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
 })
 export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authSrv = inject(AuthService);
-  private router = inject(Router);
+  private liquid = inject(LiquidTransitionService);
 
   loading = signal(false);
   errorMessage = signal<string | null>(null);
@@ -81,7 +81,7 @@ export class RegisterComponent {
     this.authSrv
       .register(firstName!, lastName!, picture!, username!, password!, cleanAddresses)
       .subscribe({
-        next: () => this.router.navigate(['/login']),
+        next: () => void this.liquid.go('/login', 'right'),
         error: (err) => {
           this.loading.set(false);
           this.errorMessage.set(
@@ -91,5 +91,14 @@ export class RegisterComponent {
           );
         },
       });
+  }
+
+  switchToLogin(event: MouseEvent) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+    void this.liquid.go('/login', 'right');
   }
 }

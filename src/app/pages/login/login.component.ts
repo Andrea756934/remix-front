@@ -3,13 +3,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { catchError, throwError } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+import { LiquidTransitionService } from '../../services/liquid-transition.service';
 
 @Component({
   selector: 'app-login',
   imports: [
-    ReactiveFormsModule,
-    RouterLink
+    ReactiveFormsModule
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
@@ -19,6 +19,7 @@ export class LoginComponent {
   protected authSrv = inject(AuthService);
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
+  private liquid = inject(LiquidTransitionService);
 
   loginForm = this.fb.group({
     username: ['', { validators: [Validators.required] }],
@@ -48,5 +49,14 @@ export class LoginComponent {
           this.router.navigate(['/home']);
         });
     }
+  }
+
+  switchToRegister(event: MouseEvent) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+    void this.liquid.go('/register', 'left');
   }
 }
