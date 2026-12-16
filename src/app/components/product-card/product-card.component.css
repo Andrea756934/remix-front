@@ -18,7 +18,6 @@
   background: var(--paper);
   border: 3px solid transparent;
   border-radius: 22px;
-  cursor: pointer;
   transition: border-color 0.35s ease;
 }
 
@@ -34,6 +33,7 @@
   background: var(--paper-2);
   border: 1px solid var(--line-strong);
   border-radius: 16px;
+  cursor: pointer;
 }
 
 .card-img {
@@ -41,6 +41,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  cursor: pointer;
 }
 
 .condition-chip {
@@ -204,4 +205,39 @@
   .card-title {
     font-size: 0.9rem;
   }
+}
+
+.btn-fav {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  margin-left: auto;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid rgba(8, 8, 8, 0.15);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.btn-fav svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.btn-fav:hover {
+  background: rgba(198, 255, 0, 0.25);
+  border-color: var(--lime-deep);
+}
+
+.btn-fav.active {
+  background: var(--lime);
+  border-color: var(--lime-deep);
+}
+
+.btn-fav.active svg {
+  fill: var(--ink);
 }

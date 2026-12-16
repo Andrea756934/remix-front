@@ -1,110 +1,61 @@
 import { Component, inject } from '@angular/core';
-import { LiquidTransitionService } from '../../services/liquid-transition.service';
+import {
+  LIQUID_COVER_MS,
+  LIQUID_REVEAL_MS,
+  LiquidTransitionService,
+} from '../../services/liquid-transition.service';
 
-interface LiquidBlob {
-  /** diametro in vmax */
-  size: number;
-  /** posizione di riposo, in % del viewport */
-  x: number;
-  y: number;
-  /** inclinazione durante il flusso */
-  rot: number;
-  /** spostamento all'ingresso, in vmax */
-  dx: number;
-  dy: number;
-  /** spostamento all'uscita, in vmax */
-  ex: number;
-  ey: number;
-  /** sfasamento (ms) rispetto all'onda di copertura */
-  coverJitter: number;
-  /** sfasamento (ms) rispetto all'onda di uscita */
-  revealJitter: number;
-  coverDuration: number;
-  revealDuration: number;
+interface LiquidWave {
+  id: number;
+  /** path SVG della fascia ondulata (viewBox 0 0 100 100) */
+  d: string;
+  /** posizione a fine copertura, in vw */
+  coverTo: number;
 }
 
-type AccentSeed = readonly [size: number, x: number, y: number, rot: number];
+/** Genera un bordo verticale ondulato (x in funzione di y). */
+function edgePoints(x: number, amplitude: number, phase: number, periods: number): string[] {
+  const steps = 96;
+  const points: string[] = [];
 
-/** Griglia che, una volta cresciuta, ricopre tutto lo schermo. */
-const CORE_X = [10, 30, 50, 70, 90];
-const CORE_Y = [12, 36, 60, 86];
-
-/** Schizzi sparsi: sono le bolle che si vedono arrivare per prime,
- *  come nell'immagine di riferimento. */
-const ACCENTS: readonly AccentSeed[] = [
-  [16, 8, 12, -18],
-  [9, 24, 6, 12],
-  [5, 44, 10, -8],
-  [11, 63, 7, 16],
-  [18, 78, 13, -12],
-  [7, 93, 9, 20],
-  [6, 4, 34, 14],
-  [13, 16, 48, -16],
-  [8, 27, 62, 8],
-  [15, 40, 76, -20],
-  [5, 54, 88, 10],
-  [12, 66, 80, 18],
-  [10, 74, 58, -14],
-  [17, 90, 44, 22],
-  [6, 96, 66, -10],
-  [14, 6, 78, 12],
-  [9, 35, 26, -22],
-  [11, 58, 40, 15],
-];
-
-function buildBlobs(): LiquidBlob[] {
-  const blobs: LiquidBlob[] = [];
-
-  // --- masse che allagano lo schermo ---
-  for (let row = 0; row < CORE_Y.length; row += 1) {
-    for (let col = 0; col < CORE_X.length; col += 1) {
-      const i = row * CORE_X.length + col;
-      const dirX = col < 2 ? 1 : -1;
-      const dirY = row < 2 ? 1 : -1;
-
-      blobs.push({
-        size: 30 + ((i * 3) % 7),
-        x: CORE_X[col] + (((i * 7) % 5) - 2) * 1.2,
-        y: CORE_Y[row] + (((i * 3) % 5) - 2) * 0.9,
-        rot: ((i % 5) - 2) * 6,
-        dx: dirX * (3 + (i % 3) * 2),
-        dy: dirY * (2 + (i % 4) * 2),
-        ex: -dirX * (8 + (i % 4) * 4),
-        ey: -dirY * (8 + (i % 3) * 4),
-        coverJitter: ((i * 13) % 41) - 20,
-        revealJitter: ((i * 11) % 21) - 10,
-        coverDuration: 270 + (i % 3) * 15,
-        revealDuration: 250 + (i % 3) * 20,
-      });
-    }
+  for (let i = 0; i <= steps; i += 1) {
+    const y = -10 + (120 * i) / steps;
+    const px = x + amplitude * Math.sin((2 * Math.PI * periods * i) / steps + phase);
+    points.push(`${px.toFixed(2)} ${y.toFixed(2)}`);
   }
 
-  // --- schizzi sparsi ---
-  ACCENTS.forEach(([size, x, y, rot], j) => {
-    const dirX = x < 50 ? -1 : 1;
-    const dirY = y < 50 ? -1 : 1;
-    const dx = dirX * (26 + (j % 4) * 8);
-    const dy = dirY * (18 + (j % 3) * 8);
-
-    blobs.push({
-      size,
-      x,
-      y,
-      rot,
-      dx,
-      dy,
-      ex: dx * 2.4,
-      ey: dy * 2.4,
-      // negativo: gli schizzi partono prima dell'onda principale
-      coverJitter: -(70 + (j % 5) * 18),
-      revealJitter: 20 + (j % 4) * 15,
-      coverDuration: 200 + (j % 3) * 20,
-      revealDuration: 200 + (j % 3) * 20,
-    });
-  });
-
-  return blobs;
+  return points;
 }
+
+/** Fascia chiusa: bordo sinistro ondulato + bordo destro ondulato. */
+function wavePath(amplitude: number, periods: number, phase: number): string {
+  const left = edgePoints(0, amplitude, phase, periods);
+  const right = edgePoints(100, amplitude, phase + Math.PI, periods);
+
+  const leftPath = left.map((p) => `L ${p}`).join(' ');
+  const rightPath = right
+    .slice(0, -1)
+    .reverse()
+    .map((p) => `L ${p}`)
+    .join(' ');
+
+  return `M ${left[0]} ${leftPath} L ${right[right.length - 1]} ${rightPath} Z`;
+}
+
+/**
+ * Sette fasce larghe 30vw, distanziate 15vw: a fine copertura occupano
+ * [-10, 110]vw (bordi ondulati compresi), quindi il centro resta un fiume
+ * di onde e i bordi restano coperti senza schegge di pagina scoperta.
+ */
+const BAND_COUNT = 7;
+const BAND_STEP_VW = 15;
+/** Scostamento a sinistra a fine copertura: i bordi ondulati non devono
+ *  mai scoprire la pagina prima del cambio rotta. */
+const BAND_LEAD_VW = 10;
+
+const AMPLITUDES = [10, 12, 9, 13, 10, 12, 9];
+const PERIODS = [3, 2.6, 3.4, 2.8, 3.2, 2.5, 3.6];
+const PHASES = [0.4, 1.9, 3.4, 4.9, 2.6, 5.7, 0.9];
 
 @Component({
   selector: 'app-liquid-transition',
@@ -114,10 +65,19 @@ function buildBlobs(): LiquidBlob[] {
 export class LiquidTransitionComponent {
   protected readonly liquid = inject(LiquidTransitionService);
 
+  /** Durate uniche, condivise con il servizio che orchestra il cambio pagina. */
+  protected readonly coverMs = LIQUID_COVER_MS;
+  protected readonly revealMs = LIQUID_REVEAL_MS;
+
   /**
-   * Campo di metaball: molti schizzi sparsi + una griglia di masse che
-   * si fondono fino a coprire lo schermo. Niente blocchi unici che
-   * traslano: tutto cresce, si fonde e si scioglie sul posto.
+   * Fiume di inchiostro: sette fasce ondulate che scorrono dal lato del
+   * pannello fino a coprire tutto, poi defluiscono dal lato opposto.
+   * Ogni fascia ha un filo lime sui bordi, così anche a pagina coperta
+   * si vedono le creste delle onde in movimento.
    */
-  protected readonly blobs: LiquidBlob[] = buildBlobs();
+  protected readonly waves: LiquidWave[] = Array.from({ length: BAND_COUNT }, (_, i) => ({
+    id: i,
+    coverTo: i * BAND_STEP_VW - BAND_LEAD_VW,
+    d: wavePath(AMPLITUDES[i], PERIODS[i], PHASES[i]),
+  }));
 }

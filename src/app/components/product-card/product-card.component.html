@@ -1,6 +1,6 @@
-<article class="product-card" (click)="openCard()">
+<article class="product-card">
   <div class="card-media">
-    <img [src]="product().images[0]" class="card-img" [alt]="product().title" loading="lazy" />
+    <img [src]="product().images[0]" class="card-img" [alt]="product().title" loading="lazy" (click)="openCard()" />
 
     @switch (product().condition) {
     @case ('new_with_tag') {
@@ -50,7 +50,14 @@
       @if (editable()) {
       <button type="button" class="btn-edit" (click)="edit.emit(product()); $event.stopPropagation()">Modifica</button>
       } @else {
-      <span class="card-dot" aria-hidden="true"></span>
+      <button #favBtn type="button" class="btn-fav" [class.active]="favSrv.has(product().id)"
+        [attr.aria-pressed]="favSrv.has(product().id)"
+        [attr.aria-label]="favSrv.has(product().id) ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+        (click)="toggleFavorite($event)">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z" />
+        </svg>
+      </button>
       }
     </div>
   </div>

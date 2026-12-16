@@ -1,0 +1,29 @@
+<app-nav-bar />
+
+<main class="favorites">
+    <div class="container">
+        <h1 class="page-title">Preferiti <span class="count">{{ favSrv.count() }}</span></h1>
+
+        @if (error()) {
+        <div class="text-danger">{{ error() }}</div>
+        }
+
+        <div class="row g-4">
+            @for (product of visible(); track product.id) {
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <app-product-card [product]="product" />
+            </div>
+            } @empty {
+            <p class="muted">Nessun preferito. Premi la stella su un annuncio per salvarlo qui.</p>
+            }
+        </div>
+
+        @if (totalPages() > 1) {
+        <nav class="pager" aria-label="Paginazione">
+            <button class="pager-btn" [disabled]="page() === 1" (click)="goTo(page() - 1)">← Indietro</button>
+            <span class="pager-count"><strong>{{ page() }}</strong> / {{ totalPages() }}</span>
+            <button class="pager-btn" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">Avanti →</button>
+        </nav>
+        }
+    </div>
+</main>

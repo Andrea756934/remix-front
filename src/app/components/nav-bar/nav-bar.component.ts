@@ -5,6 +5,7 @@ import { AuthService } from '../../services/auth.service';
 import { MessageUnreadService } from '../../services/message-unread.service';
 import { IfAuthenticatedDirective } from "../../utils/if-authenticated.directive";
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FavoriteService } from '../../services/favorite.service';
 
 @Component({
   selector: 'app-nav-bar',
@@ -22,6 +23,7 @@ export class NavbarComponent {
   private authSrv = inject(AuthService);
   private router = inject(Router);
   protected messUnreadSrv = inject(MessageUnreadService);
+  protected favSrv = inject(FavoriteService);
 
   currentUser = this.authSrv.currentUser;
   search = new FormControl('', { nonNullable: true });

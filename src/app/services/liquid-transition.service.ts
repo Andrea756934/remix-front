@@ -2,16 +2,20 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 /**
- * Lato da cui parte il pannello nero della transizione.
- * Login → pannello a sinistra, Registrazione → pannello a destra.
+ * Lato da cui entra il fiume di inchiostro della transizione.
+ * Login → entra da sinistra, Registrazione → entra da destra.
  */
 export type LiquidOrigin = 'left' | 'right';
 
 export type LiquidPhase = 'cover' | 'reveal';
 
-/** Deve restare allineato alle durate delle animazioni in liquid-transition.component.css */
-const COVER_MS = 500;
-const REVEAL_MS = 420;
+/**
+ * Durate della transizione, in millisecondi.
+ * Il componente le passa al CSS come variabili, quindi restano allineate
+ * per costruzione: qui si regola la velocità dell'intero fiume.
+ */
+export const LIQUID_COVER_MS = 800;
+export const LIQUID_REVEAL_MS = 770;
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
@@ -26,8 +30,8 @@ export class LiquidTransitionService {
   readonly origin = signal<LiquidOrigin>('left');
 
   /**
-   * Copre la pagina con il pannello nero "liquido", cambia rotta mentre è
-   * tutto nascosto e poi lo fa uscire dal lato opposto.
+   * Copre la pagina con il fiume di inchiostro, cambia rotta mentre è
+   * tutto nascosto e poi lo fa defluire dal lato opposto.
    */
   async go(path: string, origin: LiquidOrigin): Promise<boolean> {
     if (this.running) {
@@ -48,7 +52,7 @@ export class LiquidTransitionService {
     this.active.set(true);
     document.documentElement.classList.add('is-liquid-transition');
 
-    await wait(COVER_MS);
+    await wait(LIQUID_COVER_MS);
 
     try {
       await this.router.navigateByUrl(path);
@@ -57,7 +61,7 @@ export class LiquidTransitionService {
       await nextFrame();
 
       this.phase.set('reveal');
-      await wait(REVEAL_MS);
+      await wait(LIQUID_REVEAL_MS);
     } finally {
       this.active.set(false);
       document.documentElement.classList.remove('is-liquid-transition');

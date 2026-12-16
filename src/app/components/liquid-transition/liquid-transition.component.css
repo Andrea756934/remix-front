@@ -1,8 +1,10 @@
 /* =========================================================
    Transizione liquida Login <-> Registrazione
-   Campo di metaball: la pagina viene allagata da un'onda di
-   bolle nere che si fondono tra loro (filtro goo) con bordo
-   lime luminoso, poi la massa si scioglie e defluisce.
+   Fiume di inchiostro: sette fasce SVG con bordi ondulati che
+   scorrono da un lato all'altro come un unico nastro. Anche a
+   pagina coperta restano visibili le creste lime in movimento,
+   quindi il centro non è mai un blocco nero pieno.
+   Solo transform (nessun filtro), quindi il movimento resta in GPU.
    ========================================================= */
 
 :host {
@@ -10,6 +12,14 @@
 }
 
 .liquid {
+  /* fallback: i valori reali arrivano dal componente (LIQUID_COVER_MS/REVEAL_MS) */
+  --cover-duration: 800ms;
+  --reveal-duration: 770ms;
+  /* corsa del nastro: 120vw in entrata, 115vw in uscita.
+     Stessa velocità (~0,15vw/ms), così l'intero flusso è lineare. */
+  --cover-travel: 120vw;
+  --reveal-travel: 115vw;
+
   position: fixed;
   inset: 0;
   z-index: 3000;
@@ -18,124 +28,79 @@
   pointer-events: auto;
 }
 
-.liquid__defs {
+/* Da destra il fiume entra dal bordo destro e defluisce a sinistra. */
+.liquid[data-origin='right'] {
+  transform: scaleX(-1);
+}
+
+/* ---------- Fasce del fiume ---------- */
+
+.liquid__wave {
   position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-/* Strato di sicurezza: garantisce il nero pieno nel momento esatto
-   del cambio pagina, senza mai muoversi (solo dissolvenza). */
-.liquid__fill {
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  opacity: 0;
-}
-
-.liquid[data-phase='cover'] .liquid__fill {
-  animation: liquid-fill-in 150ms linear 330ms both;
-}
-
-.liquid[data-phase='reveal'] .liquid__fill {
-  animation: liquid-fill-out 120ms linear both;
-}
-
-/* Il filtro goo fonde le bolle e disegna bordo + alone lime. */
-.liquid__goo {
-  position: absolute;
-  inset: 0;
-  filter: url(#liquid-goo);
-}
-
-.liquid__blob {
-  position: absolute;
-  left: calc(var(--bx) - var(--size) / 2);
-  top: calc(var(--by) - var(--size) * 0.43);
-  width: var(--size);
-  height: calc(var(--size) * 0.86);
-  background: var(--ink);
-  transform-origin: 50% 50%;
-  backface-visibility: hidden;
+  top: 0;
+  left: 0;
+  width: 30vw;
+  height: 100%;
+  overflow: visible;
   will-change: transform;
 }
 
-/* ---------- Onda di copertura ----------
-   Il ritardo cresce con la distanza dal lato nero della pagina:
-   le bolle non scorrono tutte insieme, la massa "allaga". */
-
-.liquid[data-origin='left'] .liquid__blob {
-  --cover-delay: calc(max(0ms, var(--px) * 1.7ms + var(--cover-jitter) * 1ms));
-  --reveal-delay: calc(max(0ms, (100 - var(--px)) * 1.1ms + var(--reveal-jitter) * 1ms));
+.liquid__wave-fill {
+  fill: var(--ink);
+  stroke: none;
 }
 
-.liquid[data-origin='right'] .liquid__blob {
-  --cover-delay: calc(max(0ms, (100 - var(--px)) * 1.7ms + var(--cover-jitter) * 1ms));
-  --reveal-delay: calc(max(0ms, var(--px) * 1.1ms + var(--reveal-jitter) * 1ms));
+/* alone morbido + filo lime sul bordo dell'onda */
+.liquid__wave-glow {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 9px;
+  stroke-linejoin: round;
+  opacity: 0.35;
+  vector-effect: non-scaling-stroke;
 }
 
-.liquid[data-phase='cover'] .liquid__blob {
-  animation: liquid-in var(--cover-duration) cubic-bezier(0.33, 1, 0.68, 1) var(--cover-delay) both;
+.liquid__wave-edge {
+  fill: none;
+  stroke: var(--lime-deep);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
-.liquid[data-phase='reveal'] .liquid__blob {
-  animation: liquid-out var(--reveal-duration) cubic-bezier(0.45, 0, 0.25, 1) var(--reveal-delay)
-    both;
+/* ---------- Movimento del fiume ---------- */
+
+/* linear: velocità costante dall'inizio alla fine, sia in entrata sia
+   in uscita, così il fiume scorre senza scatti né frenate. */
+.liquid[data-phase='cover'] .liquid__wave {
+  animation: wave-cover var(--cover-duration) linear both;
+}
+
+.liquid[data-phase='reveal'] .liquid__wave {
+  animation: wave-reveal var(--reveal-duration) linear both;
 }
 
 /* ---------- Keyframes ---------- */
 
-@keyframes liquid-fill-in {
+/* Il nastro trasla rigido: le fasce mantengono sempre lo stesso
+   distanziamento, quindi non si formano buchi né blocchi pieni. */
+@keyframes wave-cover {
   from {
-    opacity: 0;
+    transform: translate3d(calc(var(--cover-to) - var(--cover-travel)), 0, 0);
   }
 
   to {
-    opacity: 1;
+    transform: translate3d(var(--cover-to), 0, 0);
   }
 }
 
-@keyframes liquid-fill-out {
+@keyframes wave-reveal {
   from {
-    opacity: 1;
+    transform: translate3d(var(--cover-to), 0, 0);
   }
 
   to {
-    opacity: 0;
-  }
-}
-
-/* Le bolle nascono dal nulla (scale 0.05) con una piccola spinta
-   dal bordo: niente traslazioni da un lato all'altro. */
-@keyframes liquid-in {
-  0% {
-    transform: translate3d(var(--dx), var(--dy), 0) scale(0.05) rotate(var(--rot));
-  }
-
-  62% {
-    transform: translate3d(calc(var(--dx) * 0.25), calc(var(--dy) * 0.25), 0) scale(1.07)
-      rotate(calc(var(--rot) * 0.3));
-  }
-
-  100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  }
-}
-
-/* Al contrario: la massa si sgonfia e gli schizzi volano via. */
-@keyframes liquid-out {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  }
-
-  28% {
-    transform: translate3d(calc(var(--ex) * 0.15), calc(var(--ey) * 0.15), 0) scale(1.05)
-      rotate(calc(var(--rot) * 0.3));
-  }
-
-  100% {
-    transform: translate3d(var(--ex), var(--ey), 0) scale(0.05) rotate(var(--rot));
+    transform: translate3d(calc(var(--cover-to) + var(--reveal-travel)), 0, 0);
   }
 }
 

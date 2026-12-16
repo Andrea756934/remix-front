@@ -6,6 +6,7 @@ import { ProfileComponent } from "./pages/profile/profile.component";
 import { LandingPageComponent } from "./pages/landing-page/landing-page.component";
 import { ProductComponent } from "./pages/product/product.component";
 import { ChatComponent } from "./pages/chat/chat.component";
+import { FavoriteComponent } from "./pages/favorite/favorite.component";
 
 export const routes: Routes = [
     {
@@ -32,6 +33,10 @@ export const routes: Routes = [
         path: 'homepage',
         component: LandingPageComponent,
         pathMatch: 'full'
+    },
+    {
+        path: 'favorites',
+        component: FavoriteComponent
     },
     {
         path: 'login',

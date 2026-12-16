@@ -5,6 +5,7 @@ import { JwtService } from "./jwt.service";
 import { AddressInput } from "../entities";
 import { SocketService } from "./socket.service";
 import { MessageUnreadService } from "./message-unread.service";
+import { FavoriteService } from "./favorite.service";
 
 export interface Address {
     id: string,
@@ -42,6 +43,7 @@ export class AuthService {
     protected jwtSrv = inject(JwtService);
     private socketSrv = inject(SocketService);
     private messUnreadSrv = inject(MessageUnreadService);
+    private favSrv = inject(FavoriteService)
 
     protected _currentUser = signal<User | null>(null);
     currentUser = this._currentUser.asReadonly();
@@ -63,6 +65,7 @@ export class AuthService {
                     if (user) {
                         this.socketSrv.connect();
                         this.messUnreadSrv.start(user.id);
+                        this.favSrv.load();
                     }
                 })
             );
@@ -81,6 +84,7 @@ export class AuthService {
             tap(user => {
                 this._currentUser.set(user);
                 this.messUnreadSrv.start(user.id);
+                this.favSrv.load();
             })
         );
     }
@@ -119,5 +123,6 @@ export class AuthService {
         this._currentUser.set(null);
         this.socketSrv.disconnect();
         this.messUnreadSrv.reset();
+        this.favSrv.reset();
     }
 }
