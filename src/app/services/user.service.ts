@@ -23,21 +23,4 @@ export class UserService {
     changePassword(data: ChangePassword) {
         return this.http.put<void>('/api/user/me/password', data);
     }
-
-    reviews(id: string, page?: number, limit?: number) {
-        let params = new HttpParams();
-        if (page) {
-            params = params.set('page', page);
-        }
-
-        if (limit) {
-            params = params.set('limit', limit);
-        }
-
-        return this.http.get<ReviewList>(`/api/${id}/review/user`);
-    }
-
-    addReview(id: string, review: ReviewInput) {
-        return this.http.post<Review>(`api/${id}/review/user`, review);
-    }
 }

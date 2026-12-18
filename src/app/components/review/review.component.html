@@ -1,0 +1,58 @@
+<section class="reviews">
+    <h2 class="section-title">
+        Recensioni <span class="count">{{ count() }}</span>
+    </h2>
+
+    @if (count() > 0) {
+    <p class="average">Valutazione media: <strong>{{ average() }} / 5</strong></p>
+    }
+
+    @for (review of reviews(); track review.id) {
+    <article class="review">
+        <header>
+            <strong>{{ authorName(review) }}</strong>
+            <span class="stars" [attr.aria-label]="review.rating + ' su 5'">
+                {{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }}
+            </span>
+            <span class="muted">{{ review.createdAt | date: 'dd/MM/yyyy' }}</span>
+        </header>
+        @if (review.comment) {
+        <p>{{ review.comment }}</p>
+        }
+    </article>
+    } @empty {
+    <p class="muted">Ancora nessuna recensione.</p>
+    }
+
+    @if (page() < totalPages()) {
+    <button type="button" class="btn-more" (click)="more()">Mostra altre</button>
+    }
+
+    @if (authSrv.isAuthenticated()) {
+    <form class="form" (submit)="$event.preventDefault(); submit()">
+        <h3>Lascia una recensione</h3>
+
+        <div class="picker" role="radiogroup" aria-label="Voto">
+            @for (s of stars; track s) {
+            <button type="button" class="star" [class.on]="s <= (hover() || rating())"
+                (mouseenter)="hover.set(s)" (mouseleave)="hover.set(0)" (click)="rating.set(s)"
+                [attr.aria-label]="s + ' stelle'">★</button>
+            }
+        </div>
+
+        <textarea class="form-control" rows="3" maxlength="500" placeholder="Com'è andata? (facoltativo)"
+            [formControl]="comment"></textarea>
+
+        <button type="submit" class="btn-send" [disabled]="rating() === 0 || sending()">
+            {{ sending() ? 'Invio...' : 'Pubblica recensione' }}
+        </button>
+
+        @if (error()) {
+        <div class="text-danger small">{{ error() }}</div>
+        }
+        @if (success()) {
+        <div class="ok small">Grazie, recensione pubblicata!</div>
+        }
+    </form>
+    }
+</section>
